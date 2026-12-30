@@ -1191,7 +1191,9 @@ class RandomPerspective(BaseTransform):
         instances.convert_bbox(format="xyxy")
         instances.denormalize(*params["orig_shape"][::-1])
 
-        M = params["M"]
+        # cv2 warps the image about pixel centers, labels are measured from pixel edges
+        center_to_edge = np.array([[1, 0, 0.5], [0, 1, 0.5], [0, 0, 1]], dtype=np.float32)
+        M = center_to_edge @ params["M"] @ np.linalg.inv(center_to_edge)
         scale = params["scale"]
 
         segments = instances.segments
